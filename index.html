@@ -5,16 +5,41 @@
 <title>Meine Apps</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{margin:0;padding:32px 20px;background:#fff;color:#14102b;font:17px/1.4 system-ui,sans-serif}
-main{max-width:560px;margin:auto}h1{font-size:34px;line-height:1.05;margin:0 0 20px}
-a{display:flex;gap:16px;align-items:center;color:inherit;text-decoration:none;padding:12px 0}
-img{width:64px;height:64px;border-radius:16px}b{display:block;font-size:20px}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 16px 48px;background:#fff;color:#14102b;color-scheme:light;font:17px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto}
+h1{font-size:36px;line-height:1.05;margin:0 0 8px}
+h2{font-size:22px;line-height:1.15;margin:0}
+p{margin:4px 0 0}
+section{padding:32px 0;border-bottom:1px solid #d9dcea}
+section:last-child{border:0}
+img{display:block}
+.kopf{display:flex;gap:16px;align-items:center}
+.kopf img{border-radius:16px;flex:none}
+.bilder{display:grid;gap:12px;margin:20px 0}
+.hoch{grid-template-columns:1fr 1fr}
+.bilder img{width:100%;height:auto;border-radius:14px}
+.knopf{display:block;padding:13px;border-radius:12px;background:#1746b8;color:#fff;font-weight:700;text-align:center;text-decoration:none}
+a:focus-visible{outline:3px solid #ff5a3c;outline-offset:3px}
 </style>
 </head>
 <body><main>
 <h1>Meine Apps</h1>
-<a href="morse/"><img src="morse/icon-192.png" alt=""><span><b>Morse Trainer</b>Morsen lernen mit Taste, Ton und Morsebaum</span></a>
-<a href="metalldetektor/"><img src="metalldetektor/icon-192.png" alt=""><span><b>Metal Detector Tycoon</b>Schätze suchen, ausgraben und verkaufen</span></a>
-<a href="planeten/"><img src="planeten/icon-192.png" alt=""><span><b>Planeten in Bewegung</b>Das Sonnensystem auf einer Zeitreise</span></a>
+<p>Zum Installieren die App öffnen, dann im Chrome-Menü ⋮ „Zum Startbildschirm hinzufügen“ wählen.</p>
+<section>
+<div class="kopf"><img src="morse/icon-192.png" width="64" height="64" alt=""><div><h2>Morse Trainer</h2><p>Morsen lernen mit Taste, Ton und Morsebaum</p></div></div>
+<a class="bilder hoch" href="morse/" aria-label="Morse Trainer öffnen"><img src="morse/screenshot-1.jpg" width="780" height="1520" alt="Freies Morsen: Lichtpunkt läuft zum Buchstaben P"><img src="morse/screenshot-2.jpg" width="780" height="1520" alt="Übungsmodus mit vorgegebenem Buchstaben"></a>
+<a class="knopf" href="morse/">Öffnen</a>
+</section>
+<section>
+<div class="kopf"><img src="metalldetektor/icon-192.png" width="64" height="64" alt=""><div><h2>Metal Detector Tycoon</h2><p>Schätze suchen, ausgraben und verkaufen. Im Querformat spielen.</p></div></div>
+<a class="bilder quer" href="metalldetektor/" aria-label="Metal Detector Tycoon öffnen"><img src="metalldetektor/screenshot-1.jpg" width="1600" height="744" alt="Spielfigur sucht am Waldsee, Hinweis: Hier graben"><img src="metalldetektor/screenshot-2.jpg" width="1600" height="744" alt="Gefundener Haustürschlüssel"></a>
+<a class="knopf" href="metalldetektor/">Öffnen</a>
+</section>
+<section>
+<div class="kopf"><img src="planeten/icon-192.png" width="64" height="64" alt=""><div><h2>Planeten in Bewegung</h2><p>Das Sonnensystem auf einer Zeitreise</p></div></div>
+<a class="bilder hoch" href="planeten/" aria-label="Planeten in Bewegung öffnen"><img src="planeten/screenshot-1.jpg" width="780" height="1580" alt="Draufsicht auf das Sonnensystem"><img src="planeten/screenshot-2.jpg" width="780" height="1580" alt="Vergrößerte Ansicht der inneren Planeten"></a>
+<a class="knopf" href="planeten/">Öffnen</a>
+</section>
 </main></body>
 </html>

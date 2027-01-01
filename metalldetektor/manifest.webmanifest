@@ -29,5 +29,19 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.jpg",
+      "sizes": "1600x744",
+      "type": "image/jpeg",
+      "label": "Spielfigur sucht am Waldsee, Hinweis: Hier graben"
+    },
+    {
+      "src": "screenshot-2.jpg",
+      "sizes": "1600x744",
+      "type": "image/jpeg",
+      "label": "Gefundener Haustürschlüssel"
+    }
   ]
 }

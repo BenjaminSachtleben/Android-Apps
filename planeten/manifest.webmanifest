@@ -29,5 +29,21 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.jpg",
+      "sizes": "780x1580",
+      "type": "image/jpeg",
+      "label": "Draufsicht auf das Sonnensystem",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "screenshot-2.jpg",
+      "sizes": "780x1580",
+      "type": "image/jpeg",
+      "label": "Vergrößerte Ansicht der inneren Planeten",
+      "form_factor": "narrow"
+    }
   ]
 }
