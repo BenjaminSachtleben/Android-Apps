@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Morse Trainer</title>
+<meta name="claude:search" content="Ein Lernspiel zum Morsen für das Handy. Man hält unten eine große Taste, hört den Ton, und ein Lichtpunkt läuft durch den Morsebaum zum Buchstaben oder zur Zahl. Drei Modi: frei morsen, Buchstaben und Wörter üben, nach Gehör raten. Kobaltblaue Platine mit gelben Leuchten und roter Taste. Morse code trainer, Morsetaste, CW-Übung.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1746b8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Saira Semi Condensed";font-weight:500;font-display:swap;src:url(saira-500.woff2) format("woff2")}
+@font-face{font-family:"Saira Semi Condensed";font-weight:700;font-display:swap;src:url(saira-700.woff2) format("woff2")}
+:root{--bg:#1746b8;--deep:#0f3391;--ink:#fff;--soft:#cfdcff;--lit:#ffe14d;--key:#ff5a3c;--dark:#14102b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:500 16px/1.35 "Saira Semi Condensed","Roboto Condensed",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:560px;margin:auto;padding:8px 16px 14px;display:flex;flex-direction:column;gap:8px}
+button,select{font:inherit;color:inherit;border:0;border-radius:10px;background:var(--deep);min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+header{display:flex;gap:8px;align-items:center}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tabs{flex:1;display:flex;background:var(--deep);border-radius:10px}
+#tabs button{flex:1;padding:0 4px;background:none}
+#tabs [aria-pressed=true]{background:#fff;color:var(--dark);font-weight:700}
+#task{min-height:58px;display:flex;align-items:center;gap:12px}
+#big{font-size:56px;font-weight:700;line-height:1;min-width:56px;text-align:center}
+#big.word{font-size:36px;letter-spacing:.04em}
+#big i{font-style:normal;opacity:.5}#big b{color:var(--lit)}#big .done{opacity:1}
+#info{flex:1}
+#msg{min-height:22px}
+#code{height:20px;display:flex;gap:4px;align-items:center}
+#code span{height:10px;width:10px;border-radius:5px;background:var(--lit)}
+#code .d{width:24px;border-radius:3px}
+#code .ghost{background:none;box-shadow:inset 0 0 0 2px var(--soft)}
+#text{flex:1;font-size:28px;font-weight:700;line-height:1.15;max-height:66px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;overflow-wrap:anywhere}
+#text.empty{font-size:16px;font-weight:500;color:var(--soft)}
+#lvl{display:flex;gap:10px;align-items:center}
+#lvl select{flex:1;padding:0 10px;font-size:16px}
+#bar{flex:1;height:10px;border-radius:5px;background:var(--deep);overflow:hidden}
+#bar div{height:100%;width:0;background:var(--lit);transition:width .25s}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+<header>
+<h1>Morse Trainer</h1>
+<div id="tabs" role="group" aria-label="Modus">
+<button data-m="frei">Frei</button><button data-m="ueben">Üben</button><button data-m="hoeren">Hören</button>
+</div>
+<button id="gear" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="display:block"><path d="M2 6h9M17 6h3M2 16h3M11 16h9"/><circle cx="14" cy="6" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+</header>
+<div id="lvl">
+<select id="level" aria-label="Stufe"></select>
+<div id="bar" role="img" aria-label="Fortschritt"><div></div></div>
+</div>
+<div id="task">
+<div id="big"></div>
+<div id="text"></div>
+<div id="info"><div id="msg" aria-live="polite"></div><div id="code"></div></div>
+<button id="act"></button>
+</div>
+
+<style>
+#board{flex:1 1 0;min-height:200px;width:100%;display:block;touch-action:manipulation}
+.e{stroke:#fff;stroke-width:2.5;fill:none;opacity:.75}
+.e.on{stroke:var(--lit);stroke-width:5;opacity:1}
+.n{cursor:pointer}
+.n .s{fill:var(--deep);stroke:#fff;stroke-width:2}
+.n text{fill:#fff;font-weight:700;font-size:17px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.n .z{stroke:#fff;stroke-width:1.8;pointer-events:none}.n.on .z,.n.cur .z,.n.bad .z{stroke:var(--dark)}
+.zero{position:relative;display:inline-block}.zero::after{content:"";position:absolute;left:50%;top:22%;height:56%;width:.07em;background:currentColor;transform:rotate(35deg)}
+.n.pre .s{stroke:var(--lit);stroke-width:4}
+.n.hint .s{stroke:var(--lit);stroke-width:3;stroke-dasharray:4 3}
+.n.on .s{fill:#d9b41c;stroke:var(--lit)}
+.n.on text,.n.cur text{fill:var(--dark)}
+.n.cur .s{fill:var(--lit);stroke:#fff;stroke-width:3}
+.n.bad .s{fill:var(--key);stroke:#fff}.n.bad text{fill:var(--dark)}
+#halo{fill:var(--lit);opacity:.35}#dot{fill:#fff;stroke:var(--lit);stroke-width:4}
+#ant{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#ant.on{stroke:var(--lit)}
+</style>
+<svg id="board" viewBox="-198 -40 396 397" aria-label="Morsebaum"></svg>
+
+<style>
+#key{flex:none;height:clamp(100px,17vh,170px);border-radius:26px;background:var(--key);color:var(--dark);font-size:22px;font-weight:700;box-shadow:0 9px 0 #a82a14;margin-bottom:9px;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#key.down{transform:translateY(7px);box-shadow:0 2px 0 #a82a14;background:#ff7a5f}
+#meter{width:min(70%,260px);height:10px;border-radius:5px;background:#a82a14;position:relative;overflow:hidden}
+#meter div{height:100%;width:0;background:#fff}
+#meter::after{content:"";position:absolute;left:50%;top:0;width:3px;height:100%;background:var(--dark)}
+dialog{border:0;border-radius:18px;background:#fff;color:var(--dark);color-scheme:light;width:min(92vw,400px);padding:20px}
+dialog::backdrop{background:#0a1f5cbb}
+dialog h2{margin:0 0 12px;font-size:24px;line-height:1.1}
+dialog label{display:block;padding:8px 0}
+dialog label.c{display:flex;gap:12px;align-items:center;min-height:44px}
+input[type=range]{width:100%;height:32px;accent-color:var(--bg)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--bg);flex:none}
+dialog .row{display:flex;gap:10px;margin-top:12px}
+dialog button{flex:1;background:#e4eaf9}dialog #close{background:var(--bg);color:#fff}
+</style>
+<button id="key"><span id="kl">Antippen: Ton einschalten</span><span id="meter" aria-hidden="true"><div></div></span></button>
+</div>
+
+<dialog id="set" aria-labelledby="st">
+<h2 id="st">Einstellungen</h2>
+<label for="wpm">Tempo: <b id="wv"></b></label><input type="range" id="wpm" min="4" max="20">
+<label for="hz">Tonhöhe: <b id="hv"></b></label><input type="range" id="hz" min="400" max="900" step="25">
+<label class="c"><input type="checkbox" id="vib">Beim Drücken vibrieren</label>
+<label class="c"><input type="checkbox" id="hint">Beim Üben den Weg zeigen</label>
+<div class="row"><button id="reset">Fortschritt löschen</button><button id="close">Fertig</button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Buchstabe: [Code, Spalte, Zeile]. Rechts: Punkt = nach rechts, Strich = nach unten. Links: Strich = nach links, Punkt = nach unten.
+const L={E:['.',1,0],I:['..',2,0],S:['...',3,0],H:['....',4,0],V:['...-',3,1],U:['..-',2,3],F:['..-.',3,3],'Ü':['..--',2,4],
+A:['.-',1,6],R:['.-.',2,6],L:['.-..',3,6],'Ä':['.-.-',2,7],W:['.--',1,8],P:['.--.',2,8],J:['.---',1,9],
+T:['-',-1,0],M:['--',-2,0],O:['---',-3,0],CH:['----',-4,0],'Ö':['---.',-3,1],G:['--.',-2,3],Q:['--.-',-3,3],Z:['--..',-2,4],
+N:['-.',-1,6],K:['-.-',-2,6],Y:['-.--',-3,6],C:['-.-.',-2,7],D:['-..',-1,8],X:['-..-',-2,8],B:['-...',-1,9],
+1:['.----',1,10],2:['..---',2,5],3:['...--',3,2],4:['....-',4,1],5:['.....',5,0],
+6:['-....',-1,10],7:['--...',-2,5],8:['---..',-3,2],9:['----.',-4,1],0:['-----',-5,0]};
+const by={},pos={'':[0,0]};
+for(const k in L){by[L[k][0]]=k;pos[L[k][0]]=[L[k][1]*36,L[k][2]*34]}
+const LV=[['Stufe 1: E T','E T'],['Stufe 2: + I A N M','E T I A N M'],['Stufe 3: + S U R W D K G O','E T I A N M S U R W D K G O'],
+['Stufe 4: ganzes Alphabet','E T I A N M S U R W D K G O H V F L P J B X C Y Z Q'],['Stufe 5: mit Ä Ö Ü CH',Object.keys(L).filter(k=>!/\d/.test(k)).join(' ')],
+['Wörter',''],['Zahlen 0 bis 9','0 1 2 3 4 5 6 7 8 9'],['Buchstaben und Zahlen',Object.keys(L).join(' ')]].map(([t,s])=>({t,s:s.split(' ')}));
+const WORDS='SOS TEE EIS MAMA NEIN TEST NAME ANTENNE FUNK MORSE SIGNAL HALLO WELT RADIO STROM TASTE KABEL LICHT WASSER HAFEN SCHIFF INSEL STURM NORDEN KOMPASS PLATINE QUARZ GRÜN MÖWE BÄR JUNI ZEBRA'.split(' ');
+const GOAL=12;
+
+let S={mode:'frei',level:0,prog:{},text:'',miss:{},wpm:8,hz:600,vib:true,hint:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('morse1')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('morse1',JSON.stringify(S))}catch{}};
+const unit=()=>1200/S.wpm, split=()=>unit()*2, wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---- Brett
+const board=$('board');
+board.innerHTML='<path id="ant" d="M0 0V-34M-13 -36H13L0 -17Z"/>'+
+Object.values(L).map(([c])=>{const a=pos[c.slice(0,-1)],b=pos[c];return `<path class="e" data-c="${c}" d="M${a}L${b}"/>`}).join('')+
+Object.entries(L).map(([k,[c]])=>{const [x,y]=pos[c],d=c.endsWith('-');
+return `<g class="n" data-c="${c}" transform="translate(${x} ${y})"><rect x="-18" y="-17" width="36" height="34" fill="transparent"/>${d?'<rect class="s" x="-15" y="-12" width="30" height="24" rx="3"/>':'<circle class="s" r="13.5"/>'}<text${k.length>1?' style="font-size:14px"':""}>${k}</text>${k==='0'?'<path class="z" d="M-5 6.5L5 -6.5"/>':''}</g>`}).join('')+
+'<g id="tok" pointer-events="none"><circle id="halo" r="13"/><circle id="dot" r="6"/></g>';
+const el={};board.querySelectorAll('[data-c]').forEach(e=>(el[e.dataset.c]??=[]).push(e));
+const tok=$('tok');let tx=0,ty=0,queue=[],raf=0;
+const put=()=>tok.setAttribute('transform',`translate(${tx} ${ty})`);
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+function step(){ // Punkt läuft Kante für Kante zum Ziel
+  if(!queue.length){raf=0;return}
+  const [gx,gy]=queue[0],dx=gx-tx,dy=gy-ty,d=Math.hypot(dx,dy),v=still.matches?1e4:Math.max(14,d*.22);
+  if(d<=v){tx=gx;ty=gy;queue.shift()}else{tx+=dx/d*v;ty+=dy/d*v}
+  put();raf=requestAnimationFrame(step);
+}
+const go=c=>{queue.push(pos[c]);if(!raf)raf=requestAnimationFrame(step)};
+const home=()=>{queue=[];tx=ty=0;put()};
+const clr=(...cl)=>board.querySelectorAll('[data-c]').forEach(e=>e.classList.remove(...cl));
+function light(c){clr('on','cur','pre');for(let i=1;i<=c.length;i++)el[c.slice(0,i)]?.forEach(e=>e.classList.add('on'));el[c]?.[1].classList.add('cur')}
+function hintPath(c){clr('hint');if(c)for(let i=1;i<=c.length;i++)el[c.slice(0,i)][1].classList.add('hint')}
+
+// ---- Ton
+let ac,gain,osc;
+function audio(){
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+    ac=new A({latencyHint:'interactive'});osc=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;
+    osc.frequency.value=S.hz;osc.connect(gain).connect(ac.destination);osc.start()}
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+}
+const tone=on=>{$('ant').classList.toggle('on',on);if(gain){gain.gain.cancelScheduledValues(ac.currentTime);gain.gain.setTargetAtTime(on?.5:0,ac.currentTime,.004)}};
+const buzz=p=>{if(S.vib)try{navigator.vibrate?.(p)}catch{}};
+
+// ---- Vorspielen
+let run=0,playing=false;
+const stop=()=>{run++;if(playing){playing=false;tone(false)}};
+async function play(c,show=true){
+  stop();const me=run;playing=true;clearInput();
+  for(let i=0;i<c.length;i++){
+    if(show){go(c.slice(0,i+1));light(c.slice(0,i+1))}
+    tone(true);await wait(unit()*(c[i]==='-'?3:1));if(me!==run)return;
+    tone(false);await wait(unit());if(me!==run)return;
+  }
+  playing=false;
+  if(show){await wait(700);if(me===run){home();light('')}}
+}
+
+// ---- Eingabe
+let seq='',down=0,tick=0,tEnd=0,tWord=0,ready=false,lock=false;
+const signs=(c,g)=>[...c].map(x=>`<span class="${x==='-'?'d ':''}${g?'ghost':''}"></span>`).join('');
+function clearInput(){seq='';clearTimeout(tEnd);home();light('');drawCode()}
+function drawCode(){$('code').innerHTML=seq?signs(seq):S.mode==='ueben'&&showHint()?signs(L[target()][0],1):''}
+function press(){
+  if(down||lock)return;
+  if(playing){stop();clearInput()}else if(!seq){home();light('')}
+  clearTimeout(tEnd);clearTimeout(tWord);clr('bad');
+  down=performance.now();$('key').classList.add('down');tone(true);buzz(20);
+  const live=()=>{if(!down)return;const h=performance.now()-down,s=h<split()?'.':'-';
+    $('meter').firstChild.style.width=Math.min(100,h/split()*50)+'%';
+    clr('pre');el[seq+s]?.[1].classList.add('pre');tick=requestAnimationFrame(live)};
+  live();
+}
+function release(){
+  if(!down)return;
+  const s=performance.now()-down<split()?'.':'-';down=0;cancelAnimationFrame(tick);
+  tone(false);$('key').classList.remove('down');$('meter').firstChild.style.width=0;clr('pre');
+  seq+=s;
+  if(by[seq]){go(seq);light(seq)}
+  drawCode();
+  tEnd=setTimeout(commit,seq.length>4?350:unit()*4.5);
+}
+function commit(){
+  const c=seq,k=by[c];seq='';
+  if(S.mode==='ueben')check(k,c);
+  else{
+    if(k){S.text=(S.text+k).slice(-300);save();draw();
+      tWord=setTimeout(()=>{if(!S.text.endsWith(' ')){S.text+=' ';save()}},unit()*8)}
+    else say('Diese Folge gibt es im Baum nicht.');
+    setTimeout(()=>{if(!seq&&!down&&!playing){home();light('')}},450);
+  }
+  drawCode();
+}
+
+// ---- Üben und Hören
+let cur='E',word='',wi=0,tries=0,note='';
+const isWord=()=>S.mode==='ueben'&&S.level===5;
+const target=()=>isWord()?(word.startsWith('CH',wi)?'CH':word[wi]):cur;
+const showHint=()=>S.hint||tries>1;
+const say=t=>{note=t;$('msg').textContent=t};
+function next(){
+  tries=0;
+  if(isWord()){let w;do w=WORDS[Math.random()*WORDS.length|0];while(w===word);word=w;wi=0}
+  else{const pool=LV[S.level].s.filter(k=>k!==cur),w=pool.map(k=>1+Math.min(6,(S.miss[k]||0)*2));
+    let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while((r-=w[i])>0&&i<w.length-1)i++;cur=pool[i]}
+}
+const zero=t=>t.replace(/[^\p{L}\d ]/gu,'').replaceAll('0','<span class="zero">0</span>');
+const pkey=()=>S.mode+S.level;
+function score(ok,k){
+  const p=pkey();S.miss[k]=Math.max(0,(S.miss[k]||0)+(ok?-1:1));
+  S.prog[p]=Math.max(0,Math.min(GOAL,(S.prog[p]||0)+(ok?1:-1)));
+  let up=false;  if(ok&&S.prog[p]>=GOAL&&S.level<LV.length-1){S.level+=S.mode==='hoeren'&&S.level===4?2:1;S.prog[pkey()]=0;up=true}
+  save();return up;
+}
+function shake(){const b=$('task');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+function later(ms,f){lock=true;const m=S.mode;setTimeout(()=>{lock=false;if(S.mode===m)f()},ms)}
+function check(k,c){
+  const t=target();
+  if(k===t){
+    buzz([15,40,15]);
+    if(isWord()){wi+=t.length;tries=0;const end=wi>=word.length;if(end)score(true,t);else{S.miss[t]=Math.max(0,(S.miss[t]||0)-1);save()}
+      say(end?'Wort geschafft!':'Richtig!');draw();
+      later(end?900:350,()=>{if(end){next();say('Nächstes Wort')}clearInput();draw()});
+    }else{const up=score(true,t);say(up?'Stufe geschafft, weiter geht’s!':'Richtig!');draw(true);
+      later(up?1300:600,()=>{next();clearInput();say('Morse dieses Zeichen');draw()})}
+  }else{
+    tries++;score(false,t);shake();buzz(120);if(k)el[c][1].classList.add('bad');
+    say(k?`Das war ${k}. Nochmal!`:'Zu viele Zeichen. Nochmal!');draw();
+    later(600,()=>{clr('bad');clearInput()});
+  }
+}
+async function guess(c){
+  if(lock||!asked)return;const k=by[c],t=L[cur][0];
+  if(k===cur){const up=score(true,cur);say(up?'Stufe geschafft, weiter geht’s!':`Richtig, ${cur}!`);buzz([15,40,15]);draw(true);
+    lock=true;const m=S.mode;await play(t);await wait(200);lock=false;if(S.mode===m){next();draw();ask()}}
+  else{tries++;score(false,cur);shake();buzz(120);el[c][1].classList.add('bad');draw();
+    if(tries>1){say(`Es war ${cur}. Hör und schau hin.`);lock=true;const m=S.mode;await wait(500);clr('bad');await play(t);await wait(200);lock=false;if(S.mode===m){next();draw();ask()}}
+    else{say(`Nicht ${k}. Hör nochmal.`);lock=true;await wait(700);lock=false;clr('bad');if(S.mode==='hoeren')play(t,false)}}
+}
+let asked=false;
+function ask(){asked=true;say('Welches Zeichen war das? Tippe es im Baum an.');draw();play(L[cur][0],false)}
+
+// ---- Anzeige
+function draw(keep){
+  const m=S.mode,u=m==='ueben',h=m==='hoeren';
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('lvl').hidden=m==='frei';$('big').hidden=!u;$('text').hidden=m!=='frei';$('info').hidden=m==='frei'&&!note;
+  $('info').hidden=m==='frei';
+  $('level').innerHTML=LV.map((l,i)=>h&&i===5?'':`<option value="${i}">${l.t}</option>`).join('');$('level').value=S.level;
+  $('bar').firstChild.style.width=(S.prog[pkey()]||0)/GOAL*100+'%';
+  $('text').innerHTML=`<div>${zero(S.text)}</div>`;if(!S.text)$('text').textContent='Halte die Taste: kurz für Punkt, lang für Strich. Oder tippe ein Zeichen an.';
+  $('text').classList.toggle('empty',!S.text);
+  $('act').textContent=u?'Vorspielen':'Löschen';$('act').hidden=h||m==='frei'&&!S.text;
+  if(u&&!keep){$('big').className=isWord()?'word':'';
+    const n=target()?.length||0;
+    $('big').innerHTML=isWord()?`<span class="done">${word.slice(0,wi)}</span><b>${word.substr(wi,n)}</b><i>${word.slice(wi+n)}</i>`:zero(cur)}
+  $('msg').textContent=note;
+  hintPath(u&&!lock&&showHint()&&target()?L[target()][0]:'');
+  $('kl').textContent=!ready?'Antippen: Ton einschalten':h?(asked?'Nochmal hören':'Start'):'Kurz oder lang halten';
+  $('meter').hidden=!ready||h;
+  if(!seq)drawCode();
+}
+function mode(m){
+  stop();clearTimeout(tWord);down=0;tone(false);S.mode=m;asked=false;tries=0;clr('bad');
+  if(m==='hoeren'&&S.level===5)S.level=4;
+  if(m!=='frei')next();clearInput();
+  say(m==='ueben'?(isWord()?'Morse das Wort':'Morse dieses Zeichen'):m==='hoeren'?'Hör zu und finde das Zeichen im Baum.':'');
+  save();draw();
+}
+
+// ---- Bedienung
+const key=$('key');
+// Android gibt den Ton erst nach einem vollständigen Tippen frei, daher der erste Tipp zum Einschalten.
+function first(){if(ready)return false;audio();ready=true;draw();return true}
+key.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();if(!ready||S.mode==='hoeren')return;try{key.setPointerCapture(e.pointerId)}catch{}audio();press()});
+for(const t of['pointerup','pointercancel','lostpointercapture'])key.addEventListener(t,()=>{audioIf();release()});
+const audioIf=()=>ready&&audio();
+key.addEventListener('click',()=>{if(!ready){first();if(S.mode==='hoeren')ask();return}if(S.mode==='hoeren'&&!lock)ask()});
+key.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.code!=='Space'||$('set').open||S.mode==='hoeren'||!ready||e.target.closest('select,#tabs,#act,#gear'))return;e.preventDefault();if(!e.repeat)press()});
+addEventListener('keyup',e=>{if(e.code==='Space'&&down){e.preventDefault();release()}});
+addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){release();stop();tone(false)}});
+board.addEventListener('click',e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse());
+  const [c,d]=Object.keys(pos).filter(Boolean).map(c=>[c,Math.hypot(pos[c][0]-p.x,pos[c][1]-p.y)]).sort((a,b)=>a[1]-b[1])[0];if(d>30)return;first();audio();
+  if(S.mode==='hoeren'){asked?guess(c):ask()}else if(!lock)play(c)});
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(m&&!lock)mode(m)};
+$('level').onchange=e=>{S.level=+e.target.value;mode(S.mode)};
+$('act').onclick=()=>{if(lock)return;first();audio();if(S.mode==='ueben')play(L[target()][0]);else{clearTimeout(tWord);S.text='';save();clearInput();draw()}};
+const D=$('set'),lab=()=>{$('wv').textContent=S.wpm+' Wörter pro Minute';$('hv').textContent=S.hz+' Hz'};
+$('gear').onclick=()=>{$('wpm').value=S.wpm;$('hz').value=S.hz;$('vib').checked=S.vib;$('hint').checked=S.hint;lab();D.showModal()};
+$('wpm').oninput=e=>{S.wpm=+e.target.value;lab();save()};
+$('hz').oninput=e=>{S.hz=+e.target.value;if(osc)osc.frequency.value=S.hz;lab();save()};
+$('vib').onchange=e=>{S.vib=e.target.checked;save()};
+$('hint').onchange=e=>{S.hint=e.target.checked;save();draw()};
+$('reset').onclick=()=>{S.prog={};S.miss={};S.level=0;D.close();mode(S.mode)};
+$('close').onclick=()=>D.close();
+mode(S.mode);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
