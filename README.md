@@ -5,6 +5,8 @@ Web-Apps, die sich auf Android über Chrome installieren lassen. Jede App liegt 
 | App | Ordner | Adresse |
 | --- | --- | --- |
 | Morse Trainer | `morse/` | https://benjaminsachtleben.github.io/Android-Apps/morse/ |
+| Metal Detector Tycoon | `metalldetektor/` | https://benjaminsachtleben.github.io/Android-Apps/metalldetektor/ |
+| Planeten in Bewegung | `planeten/` | https://benjaminsachtleben.github.io/Android-Apps/planeten/ |
 
 ## Auf dem Handy installieren
 
