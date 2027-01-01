@@ -34,3 +34,10 @@ In `sw.js` einen eigenen Namen für `CACHE` vergeben und auch das Präfix beim L
 Dann die App in `index.html` und in der Tabelle oben eintragen.
 
 Keine Passwörter, Schlüssel oder privaten Daten ablegen: Alles hier ist über GitHub Pages öffentlich.
+
+## Lizenz
+
+Der eigene Code steht unter der [MIT-Lizenz](LICENSE). Ausgenommen sind Bestandteile Dritter mit eigener Lizenz:
+
+- Schrift Saira Semi Condensed in `morse/`: SIL Open Font License, siehe [FONT-LICENSE.txt](morse/FONT-LICENSE.txt)
+- three.js in `metalldetektor/index.html`: MIT-Lizenz, © three.js authors, Lizenztext in der Datei
